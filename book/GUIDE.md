@@ -50,5 +50,5 @@ no "not X but Y" for effect, no forced groups of three. Use the same word for th
 
 ## Diagrams
 `drawings/lNN.py` starts with `from figures import *`. Helpers: `box(x, y, w, h, text, ink, size)`, `say(x, y, text, name, anchor, size)`, `wire(path, colour)`, `arrow(x, y, colour)` (down), `panel(alt, height, title, *parts)`, `save(name, *panels)`.
-Look at `drawings/l01.py`. A panel is 340 wide, with content between x = 16 and 324. Two panels sit side by side on a computer and stack on a phone. Use an even number of panels where you can.
+Look at `drawings/l01.py`. A panel is 340 wide, with content between x = 16 and 324. Two panels sit side by side on a computer and stack on a phone, so captions say "in the first picture" and "in the second", never "on the left". Use an even number of panels where you can.
 Text is at least 12 px. Write a useful `alt`. Nothing may overlap or touch. The drawing must agree with the text exactly: check every arrow, index and count.
