@@ -166,12 +166,12 @@ def table(d):
     return f'<details class="data"><summary>Show the numbers</summary><div class="wide"><table><thead><tr>{cells("th", head)}</tr></thead><tbody>{"".join("<tr>" + cells("td", r) + "</tr>" for r in rows)}</tbody></table></div></details>'
 
 
-def load(ids, lecture=None):
+def load(ids, lecture=None, up_to=99):
     """All written chapters as {(lecture, chapter): Chapter}. Every formula is rendered in one KaTeX run; bad maths stops the build."""
     out = {}
     for f in sorted((HERE / "book").glob("l[0-9][0-9]-ch[0-9][0-9].md")):
         at = int(f.stem[1:3]), int(f.stem[6:8])
-        if lecture and at[0] != lecture:
+        if (lecture and at[0] != lecture) or at[0] > up_to:
             continue
         if at not in ids:
             raise SystemExit(f"{f.name}: no such chapter")

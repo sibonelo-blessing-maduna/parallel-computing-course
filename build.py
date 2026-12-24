@@ -263,13 +263,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="", help="public address, for canonical and share-preview tags")
     ap.add_argument("--no-images", action="store_true", help="skip image conversion")
+    ap.add_argument("--book-to", type=int, default=99, help="leave out written chapters after this lecture (while they are being written)")
     a = ap.parse_args()
     if ANALYTICS_ID and not re.fullmatch(r"G-[A-Z0-9]{6,12}", ANALYTICS_ID):
         sys.exit(f"ANALYTICS_ID {ANALYTICS_ID!r} is not a Measurement ID (G-...)")
     base = a.url.rstrip("/")
     lectures = load()
     check(lectures)
-    texts = book.load({(l["n"], c["n"]) for l in lectures for c in l["chapters"]})
+    texts = book.load({(l["n"], c["n"]) for l in lectures for c in l["chapters"]}, up_to=a.book_to)
     for old in DIST.glob("**/*.html"):
         old.unlink()
 
