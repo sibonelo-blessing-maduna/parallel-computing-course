@@ -18,7 +18,7 @@ class Chapter:
     def __init__(self, text, number):
         self.maths, self.figure, self.number, self.toc = [], 0, number, []
         self.html = self.blocks(text.replace("\r", ""))
-        self.words = len(re.sub(r"<[^>]+>|:::\w+|[{}\[\]\":,|]", " ", text).split())
+        self.words = len(re.sub(r":::\w+|[{}\[\]\":,|]", " ", text).split())
 
     def tex(self, src, display):
         self.maths.append((src.strip(), display))
