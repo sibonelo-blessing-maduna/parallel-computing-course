@@ -18,6 +18,9 @@ PARTS = [
     ("openmp", "OpenMP", "Threads that share memory: parallel regions, worksharing loops, reductions and tasks.", range(4, 7)),
     ("mpi", "MPI", "Processes that send messages: point-to-point, collectives, datatypes and communicators.", range(7, 11)),
 ]
+# The 3D models on the home page (src/scene.js) and the chapter each one opens: (lecture, chapter).
+MODELS = [("chip", "Processing elements", (1, 1)), ("torus", "Torus", (2, 7)), ("hypercube", "Hypercube", (2, 8)),
+          ("node", "Compute node", (1, 4)), ("fork", "Fork and join", (4, 2))]
 # Known mistakes in published videos, shown on the chapter page.
 CORRECTIONS = {(7, 8): "Two headings in this video read “MS per operation”. The unit is µs (microseconds), not milliseconds."}
 e = html.escape
@@ -121,6 +124,11 @@ def check(lectures):
     if bad: sys.exit("Build stopped:\n  " + "\n  ".join(bad))
 
 
+def back(parent):
+    """Goes to the page the visitor came from; without history or JavaScript it opens the parent page."""
+    return f'<a class="back" href="{parent}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>Back</a>'
+
+
 def page(title, desc, body, url, base, image=None, cls=""):
     og = f'<link rel="canonical" href="{base}{url}"><meta property="og:url" content="{base}{url}">' if base else ""
     og += f'<meta property="og:image" content="{base}{image}"><meta name="twitter:card" content="summary_large_image">' if base and image else ""
@@ -131,7 +139,7 @@ def page(title, desc, body, url, base, image=None, cls=""):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc[:300])}">{og}
 <meta name="theme-color" content="#0c0d0f"><link rel="icon" href="/img/icon.png">
 <link rel="preload" href="/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head>
+<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script>{'<script type="module" src="/scene.js"></script>' if cls == "home" else ""}</head>
 <body class="{cls}"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><img src="/img/monogram.webp" alt="" width="44" height="26"><span>Parallel Computing</span></a>
 <nav aria-label="Course parts">{links}</nav></header>
@@ -148,12 +156,9 @@ def chapter_link(c, here=False):
 
 def home(lectures, base):
     chapters = [c for l in lectures for c in l["chapters"]]
-    total, longest = sum(l["secs"] for l in lectures), max(l["secs"] for l in lectures)
-    lanes = ""
-    for l in lectures:
-        blocks = "".join(f'<a tabindex="-1" href="{c["path"]}" data-id="{c["id"]}" style="width:{c["secs"]/longest*100:.3f}%" '
-                         f'data-label="L{l["n"]} Ch{c["n"]} · {e(c["title"])} · {clock(c["secs"])}"></a>' for c in l["chapters"])
-        lanes += f'<div class="lane {l["part"]}"><b>{l["n"]}</b><div>{blocks}</div></div>'
+    total = sum(l["secs"] for l in lectures)
+    find = {(l["n"], c["n"]): c for l in lectures for c in l["chapters"]}
+    models = "".join(f'<a href="{find[at]["path"]}" data-model="{key}"><span>{name}</span></a>' for key, name, at in MODELS)
     parts = ""
     for key, name, about, span in PARTS:
         items = ""
@@ -166,7 +171,8 @@ def home(lectures, base):
     body = f"""<section class="hero"><div class="lead"><h1>Parallel Computing, step by step</h1>
 <div><p>{len(chapters)} short videos in {len(lectures)} lectures, {spoken(total)} in all. Start with what a parallel computer is and finish by building your own MPI communicators.</p>
 <p class="actions"><a class="button" id="start" href="{chapters[0]['path']}">Start with Lecture 1</a></p></div></div>
-<div class="trace" aria-hidden="true">{lanes}<p id="caption" data-rest="Each lane is a lecture. Each block is a chapter, as wide as it is long.">Each lane is a lecture. Each block is a chapter, as wide as it is long.</p></div></section>
+</section>
+<section class="scene" aria-label="Models from the videos"><canvas aria-hidden="true"></canvas>{models}</section>
 <div class="find"><label for="q">Find a topic</label><input id="q" type="search" placeholder="false sharing, MPI_Reduce, hypercube" autocomplete="off"><p id="found" role="status"></p></div>
 {parts}"""
     return page(f"Parallel Computing, step by step | {CHANNEL}", f"{len(chapters)} short video lessons on parallel computing, OpenMP and MPI, chapter by chapter.", body, "/", base, f"/img/thumb/{chapters[0]['id']}.webp", "home")
@@ -176,7 +182,7 @@ def lecture_page(l, lectures, base):
     cards = "".join(f'<li data-id="{c["id"]}"><a href="{c["path"]}"><span class="pic"><img loading="lazy" src="/img/small/{c["id"]}.webp" alt="" width="640" height="360"><span class="time">{clock(c["secs"])}</span></span>'
                     f'<span class="name">{c["n"]}. {e(c["title"])}</span></a></li>' for c in l["chapters"])
     i = lectures.index(l)
-    body = f"""<div class="{l['part']}"><section class="intro"><p class="crumb"><a href="/">All lectures</a></p><h1>Lecture {l['n']}: {e(l['title'])}</h1>
+    body = f"""<div class="{l['part']}"><section class="intro"><div class="crumb">{back("/")}<p><a href="/">All lectures</a></p></div><h1>Lecture {l['n']}: {e(l['title'])}</h1>
 <p>{len(l['chapters'])} chapters, {spoken(l['secs'])}<span class="done" data-ids="{' '.join(c['id'] for c in l['chapters'])}"></span></p>
 <p class="actions"><a class="button" href="{l['chapters'][0]['path']}">Start chapter 1</a><a class="quiet" href="/files/lecture-{l['n']}-cheatsheet.pdf">Cheat sheet (PDF)</a><a class="quiet" href="{e(l['playlist'])}">YouTube playlist</a></p></section>
 <ol class="cards">{cards}</ol>
@@ -200,7 +206,7 @@ def chapter_page(l, c, prev, nxt, base):
     words = "".join(f'<h3>{e(s["text"])}</h3><p>{e(w)}</p>' for s, w in zip(c["sections"], c["words"]))
     fix = CORRECTIONS.get((l["n"], c["n"]))
     body = f"""<div class="watch {l['part']}" data-video="{c['id']}" data-title="{e(c['title'])}">
-<p class="crumb"><a href="/">All lectures</a> / <a href="{l['path']}">Lecture {l['n']}: {e(l['title'])}</a></p>
+<div class="crumb">{back(l['path'])}<p><a href="/">All lectures</a> / <a href="{l['path']}">Lecture {l['n']}: {e(l['title'])}</a></p></div>
 <div class="stage"><div class="screen" id="screen"><a id="play" href="https://www.youtube.com/watch?v={c['id']}" aria-label="Play {e(c['title'])}"><img src="/img/thumb/{c['id']}.webp" alt="" width="1280" height="720" fetchpriority="high"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39"/><path d="M32 24l26 16-26 16z"/></svg></a></div>
 <nav class="sections" aria-label="Sections of this video"><h2>In this video</h2><ol>{sections}</ol></nav></div>
 <div class="about"><div><h1>{e(c['title'])}</h1><p class="meta">Chapter {c['n']} of {len(l['chapters'])}, {clock(c['secs'])}</p><p class="summary">{e(c['summary'])}</p>
@@ -261,11 +267,15 @@ def main():
         write(l["path"], lecture_page(l, lectures, base))
     for i, (l, c) in enumerate(flat):
         write(c["path"], chapter_page(l, c, flat[i-1][1] if i else None, flat[i+1][1] if i + 1 < len(flat) else None, base))
-    (DIST / "404.html").write_text(page("Page not found | Parallel Computing", "Page not found", '<section class="intro"><h1>That page isn’t here</h1><p class="actions"><a class="button" href="/">See all lectures</a></p></section>', "/404.html", ""), encoding="utf-8")
-    for f in ("site.css", "site.js"):
+    (DIST / "404.html").write_text(page("Page not found | Parallel Computing", "Page not found", f'<section class="intro"><div class="crumb">{back("/")}</div><h1>That page isn’t here</h1><p class="actions"><a class="button" href="/">See all lectures</a></p></section>', "/404.html", ""), encoding="utf-8")
+    for f in ("site.css", "site.js", "scene.js"):
         shutil.copy2(SRC / f, DIST / f)
     shutil.copytree(ROOT / "lecture-factory/engine/fonts", DIST / "fonts", dirs_exist_ok=True)
     (DIST / "files").mkdir(exist_ok=True)
+    (DIST / "vendor").mkdir(exist_ok=True)
+    three = ROOT / "kit/node_modules/three"
+    shutil.copy2(three / "build/three.module.min.js", DIST / "vendor/three.module.min.js")
+    shutil.copy2(three / "LICENSE", DIST / "vendor/LICENSE-three.txt")
     for l in lectures:
         shutil.copy2(l["sheet"], DIST / f"files/lecture-{l['n']}-cheatsheet.pdf")
     if base:

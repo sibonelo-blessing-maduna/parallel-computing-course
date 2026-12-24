@@ -9,13 +9,14 @@
 ![Python](https://img.shields.io/badge/Python-static_site_generator-6FA2E8?style=flat-square&logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-no_framework-E8B23A?style=flat-square&logo=javascript&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS-hand_written-B79BDE?style=flat-square)
+![Three.js](https://img.shields.io/badge/Three.js-3D_scene-E0A774?style=flat-square&logo=threedotjs&logoColor=white)
 ![Netlify](https://img.shields.io/badge/Netlify-hosted-5FC2A6?style=flat-square&logo=netlify&logoColor=white)
 
-<img src="docs/home.png" alt="Home page: ten horizontal lanes, one per lecture, split into coloured blocks for the chapters" width="860">
+<img src="docs/home.png" alt="Home page: a processor chip, torus, hypercube and compute node in 3D above a bundle of threads that forks and joins" width="860">
 
 </div>
 
-The home page draws the course like a thread trace. Each lane is a lecture, and each block is a chapter as wide as its running time.
+The home page is one continuous 3D scene built from the models in the videos: a processor chip, a torus, a hypercube and a compute node, turning slowly above threads that fork and join. Each one opens the chapter that explains it.
 
 ## How it works
 
@@ -60,6 +61,7 @@ flowchart LR
 - **Generated, not hand-edited.** One Python script turns the production files into the whole site.
 - **Bad data stops the build.** Missing sections, duplicate videos, out-of-order timestamps or an empty transcript fail before anything is written.
 - **Fast by default.** Pages are static, images are WebP, and only changed images are converted again.
+- **A light 3D scene.** Repeated shapes share draw calls, drawing pauses when the scene is off screen, and visitors who prefer reduced motion get a still view.
 - **Private until you press play.** YouTube isn't contacted before that, and there are no analytics. A content security policy limits scripts to the site and YouTube.
 - **Works without JavaScript.** Every page can still be read, and the play button becomes a link to YouTube.
 
@@ -84,4 +86,5 @@ python check.py
 
 Based on COMS3008A Parallel Computing (University of the Witwatersrand) lecture material. The lecturer's slides are not included.
 Videos by Maduna Capital Tech, narrated with a synthetic voice. Built with help from Claude Code.
+3D rendering: [three.js](https://threejs.org) (MIT).
 Fonts: Montserrat, JetBrains Mono and Source Serif 4, under the licences in [`dist/fonts`](dist/fonts).

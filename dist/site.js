@@ -23,9 +23,6 @@ function mark(id, on) {
 function home() {
   const last = store.get('last', null), start = $('#start');
   if (last && /^\/lecture-\d+\/[\w-]+\/$/.test(last.path)) { start.href = last.path; start.textContent = `Continue: ${last.title}`; }
-  const cap = $('#caption'), trace = $('.trace');
-  trace.addEventListener('pointerover', ev => { cap.textContent = ev.target.dataset.label || cap.dataset.rest; });
-  trace.addEventListener('pointerleave', () => { cap.textContent = cap.dataset.rest; });
   const q = $('#q');
   const filter = () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -105,6 +102,13 @@ function watch(root) {
     if (b.closest('.asks') || innerWidth <= 960) $('#screen').scrollIntoView({ block: 'start' });
   }));
 }
+
+// Back returns to the page the visitor came from, at the same scroll position. Its href (the parent page) is the fallback.
+$$('.back').forEach(a => a.addEventListener('click', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.shiftKey || !document.referrer.startsWith(location.origin + '/') || history.length < 2) return;
+  ev.preventDefault();
+  history.back();
+}));
 
 paint();
 if ($('#start')) home();
