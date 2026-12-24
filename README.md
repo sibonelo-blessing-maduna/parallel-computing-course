@@ -38,7 +38,7 @@ Every chapter page has:
 
 ### Read it like a textbook
 
-Chapters are gaining a written version below the video, with derivations, graphs, diagrams, measured results and exercises. Each heading links back to the matching moment in the video. The first one is [Amdahl's Law](https://parallel-computing-course.netlify.app/lecture-1/7-amdahl/#read).
+Chapters are gaining a written version below the video, with derivations, graphs, diagrams, measured results and exercises. Most headings link back to the matching moment in the video. All ten chapters of Lecture 1 are written. A good one to start with is [Amdahl's Law](https://parallel-computing-course.netlify.app/lecture-1/7-amdahl/#read).
 
 <div align="center"><img src="docs/textbook.png" alt="The written Amdahl's Law chapter, with a graph of speedup against the number of cores" width="820"></div>
 
@@ -78,6 +78,7 @@ flowchart LR
 |---|---|
 | [`build.py`](build.py) | The site generator |
 | [`book.py`](book.py), [`book/`](book) | The textbook renderer and the written chapters |
+| [`figures.py`](figures.py) | Draws the textbook's diagrams |
 | [`src/`](src) | Styles and browser code |
 | [`check.py`](check.py) | Link and page checks |
 | [`dist/`](dist) | The built site, exactly as deployed |

@@ -125,14 +125,15 @@ def bars(d):
 
 
 def plot(d):
-    """x: [...] (drawn on a log2 axis), series: [{name, ink, y: [...]}], ymax, yticks, xlabel, ylabel."""
+    """x: [...] (drawn on a log2 axis, or evenly with "axis": "linear"), series: [{name, ink, y: [...]}], ymax, yticks, xlabel, ylabel."""
     return f'<div class="large">{draw_plot(d, 720, 400, 2)}</div><div class="small">{draw_plot(d, 370, 340, 4)}</div>'
 
 
 def draw_plot(d, W, H, every):
-    L, R, T, B = (52, 118, 26, 52) if W > 500 else (34, 78, 26, 52)
-    x0, x1 = math.log2(d["x"][0]), math.log2(d["x"][-1])
-    X = lambda v: L + (math.log2(v) - x0) / (x1 - x0) * (W - L - R)
+    L, R, T, B = (52, 118, 26, 52) if W > 500 else (34, 88, 26, 52)
+    scale = float if d.get("axis") == "linear" else math.log2
+    x0, x1 = scale(d["x"][0]), scale(d["x"][-1])
+    X = lambda v: L + (scale(v) - x0) / (x1 - x0) * (W - L - R)
     Y = lambda v: H - B - v / d["ymax"] * (H - T - B)
     s = "".join(f'<path class="grid" d="M{L} {Y(t):.1f}H{W - R}"/><text x="{L - 10}" y="{Y(t) + 5:.1f}" text-anchor="end">{t}</text>' for t in d["yticks"])
     s += "".join(f'<text x="{X(v):.1f}" y="{H - B + 22}" text-anchor="middle">{v:,}</text>' for k, v in enumerate(d["x"]) if k % every == 0)
