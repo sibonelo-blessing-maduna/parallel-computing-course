@@ -36,6 +36,14 @@ Every chapter page has:
 - a revision card, a full transcript, and the machine and measurements behind the results
 - a watched mark and resume position, kept in the visitor's browser with no account
 
+### Read it like a textbook
+
+Chapters are gaining a written version below the video, with derivations, graphs, diagrams, measured results and exercises. Each heading links back to the matching moment in the video. The first one is [Amdahl's Law](https://parallel-computing-course.netlify.app/lecture-1/7-amdahl/#read).
+
+<div align="center"><img src="docs/textbook.png" alt="The written Amdahl's Law chapter, with a graph of speedup against the number of cores" width="820"></div>
+
+### On a phone
+
 <div align="center"><img src="docs/phone.png" alt="Home, lecture and chapter pages on a phone" width="760"></div>
 
 ## What the course covers
@@ -60,14 +68,16 @@ flowchart LR
 
 - **Generated, not hand-edited.** One Python script turns the production files into the whole site.
 - **Bad data stops the build.** Missing sections, duplicate videos, out-of-order timestamps or an empty transcript fail before anything is written.
+- **Maths and graphs without scripts.** KaTeX formulas and SVG charts are drawn when the site is built, and every graph has a table of its numbers.
 - **Fast by default.** Pages are static, images are WebP, and only changed images are converted again.
 - **A light 3D scene.** Repeated shapes share draw calls, drawing pauses when the scene is off screen, and visitors who prefer reduced motion get a still view.
-- **Private until you press play.** YouTube isn't contacted before that, and there are no analytics. A content security policy limits scripts to the site and YouTube.
+- **Private until you press play.** YouTube isn't contacted before that. Google Analytics is optional, and loads only after a visitor agrees. A content security policy limits which outside scripts can run.
 - **Works without JavaScript.** Every page can still be read, and the play button becomes a link to YouTube.
 
 | Path | What it is |
 |---|---|
 | [`build.py`](build.py) | The site generator |
+| [`book.py`](book.py), [`book/`](book) | The textbook renderer and the written chapters |
 | [`src/`](src) | Styles and browser code |
 | [`check.py`](check.py) | Link and page checks |
 | [`dist/`](dist) | The built site, exactly as deployed |
@@ -86,5 +96,5 @@ python check.py
 
 Based on COMS3008A Parallel Computing (University of the Witwatersrand) lecture material. The lecturer's slides are not included.
 Videos by Maduna Capital Tech, narrated with a synthetic voice. Built with help from Claude Code.
-3D rendering: [three.js](https://threejs.org) (MIT).
+3D rendering: [three.js](https://threejs.org) (MIT). Maths: [KaTeX](https://katex.org) (MIT).
 Fonts: Montserrat, JetBrains Mono and Source Serif 4, under the licences in [`dist/fonts`](dist/fonts).

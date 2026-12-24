@@ -7,6 +7,7 @@ import argparse, html, json, re, shutil, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
+import book
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -18,6 +19,8 @@ PARTS = [
     ("openmp", "OpenMP", "Threads that share memory: parallel regions, worksharing loops, reductions and tasks.", range(4, 7)),
     ("mpi", "MPI", "Processes that send messages: point-to-point, collectives, datatypes and communicators.", range(7, 11)),
 ]
+# Google Analytics 4 Measurement ID ("G-..."). Empty means no analytics code runs and no notice is shown.
+ANALYTICS_ID = ""
 # The 3D models on the home page (src/scene.js) and the chapter each one opens: (lecture, chapter).
 MODELS = [("chip", "Processing elements", (1, 1)), ("torus", "Torus", (2, 7)), ("hypercube", "Hypercube", (2, 8)),
           ("node", "Compute node", (1, 4)), ("fork", "Fork and join", (4, 2))]
@@ -124,9 +127,19 @@ def check(lectures):
     if bad: sys.exit("Build stopped:\n  " + "\n  ".join(bad))
 
 
+ANALYTICS_NOTE = ' With your permission, Google Analytics counts visits. <button type="button" id="choices">Change your choice</button>'
+
+
 def back(parent):
     """Goes to the page the visitor came from; without history or JavaScript it opens the parent page."""
     return f'<a class="back" href="{parent}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>Back</a>'
+
+
+def reading(b):
+    """The written chapter, laid out like a textbook page."""
+    toc = "".join(f'<li><a href="#{k}">{e(t)}</a></li>' for k, t in b.toc)
+    return (f'<section class="book" id="read" aria-label="Read the chapter"><nav aria-label="In this chapter"><h2>Read the chapter</h2>'
+            f'<p>About {max(1, round(b.words / 200))} minutes</p><ol>{toc}</ol></nav><div class="text">{b.html}</div></section>')
 
 
 def page(title, desc, body, url, base, image=None, cls=""):
@@ -137,15 +150,15 @@ def page(title, desc, body, url, base, image=None, cls=""):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc[:300])}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc[:300])}">{og}
-<meta name="theme-color" content="#0c0d0f"><link rel="icon" href="/img/icon.png">
+{f'<meta name="analytics" content="{e(ANALYTICS_ID)}">' if ANALYTICS_ID else ""}<meta name="theme-color" content="#0c0d0f"><link rel="icon" href="/img/icon.png">
 <link rel="preload" href="/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script>{'<script type="module" src="/scene.js"></script>' if cls == "home" else ""}</head>
+{'<link rel="stylesheet" href="/vendor/katex/katex.min.css"><link rel="stylesheet" href="/book.css">' if cls == "reads" else ""}<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script>{'<script type="module" src="/scene.js"></script>' if cls == "home" else ""}</head>
 <body class="{cls}"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><img src="/img/monogram.webp" alt="" width="44" height="26"><span>Parallel Computing</span></a>
 <nav aria-label="Course parts">{links}</nav></header>
 <main id="main">{body}</main>
 <footer><p>{e(COURSE['credit'])} Narration and animation: {e(CHANNEL)}.</p>
-<p>Videos play from YouTube, which loads only when you press play. Your progress is kept in this browser.</p></footer></body></html>"""
+<p>Videos play from YouTube, which loads only when you press play. Your progress is kept in this browser.{ANALYTICS_NOTE if ANALYTICS_ID else ""}</p></footer></body></html>"""
 
 
 def chapter_link(c, here=False):
@@ -197,7 +210,7 @@ def pager(prev, nxt, word, name):
     return f'<nav class="pager" aria-label="Previous and next {word}">{a}{b}</nav>'
 
 
-def chapter_page(l, c, prev, nxt, base):
+def chapter_page(l, c, prev, nxt, base, text=None):
     ends = [s["t"] for s in c["sections"][1:]] + [c["secs"]]
     sections = "".join(f'<li><button type="button" data-t="{s["t"]}" data-end="{end:.0f}"><span class="time">{clock(s["t"])}</span><span>{e(s["text"])}</span></button></li>' for s, end in zip(c["sections"], ends))
     asks = "".join(f'<li><p>{e(q["text"])}</p><button type="button" data-t="{q["t"]}">Watch the answer at {clock(q["t"])}</button></li>' for q in c["questions"])
@@ -205,19 +218,20 @@ def chapter_page(l, c, prev, nxt, base):
     notes = "".join(f"<p>{link(x)}</p>" for x in c["notes"])
     words = "".join(f'<h3>{e(s["text"])}</h3><p>{e(w)}</p>' for s, w in zip(c["sections"], c["words"]))
     fix = CORRECTIONS.get((l["n"], c["n"]))
-    body = f"""<div class="watch {l['part']}" data-video="{c['id']}" data-title="{e(c['title'])}">
+    body = f"""<div class="watch {l['part']}" data-video="{c['id']}" data-title="{e(c['title'])}" data-chapter="L{l['n']} Ch{c['n']}">
 <div class="crumb">{back(l['path'])}<p><a href="/">All lectures</a> / <a href="{l['path']}">Lecture {l['n']}: {e(l['title'])}</a></p></div>
 <div class="stage"><div class="screen" id="screen"><a id="play" href="https://www.youtube.com/watch?v={c['id']}" aria-label="Play {e(c['title'])}"><img src="/img/thumb/{c['id']}.webp" alt="" width="1280" height="720" fetchpriority="high"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39"/><path d="M32 24l26 16-26 16z"/></svg></a></div>
 <nav class="sections" aria-label="Sections of this video"><h2>In this video</h2><ol>{sections}</ol></nav></div>
 <div class="about"><div><h1>{e(c['title'])}</h1><p class="meta">Chapter {c['n']} of {len(l['chapters'])}, {clock(c['secs'])}</p><p class="summary">{e(c['summary'])}</p>
-{f'<p class="fix"><b>Correction.</b> {e(fix)}</p>' if fix else ''}<p class="actions"><button type="button" class="quiet" id="mark" aria-pressed="false">Mark as watched</button><a class="quiet" href="https://www.youtube.com/watch?v={c['id']}">Open on YouTube</a></p></div>
+{f'<p class="fix"><b>Correction.</b> {e(fix)}</p>' if fix else ''}<p class="actions">{'<a class="button" href="#read">Read the chapter</a>' if text else ""}<button type="button" class="quiet" id="mark" aria-pressed="false">Mark as watched</button><a class="quiet" href="https://www.youtube.com/watch?v={c['id']}">Open on YouTube</a></p></div>
 {f'<section class="asks"><h2>Check yourself</h2><ol>{asks}</ol></section>' if asks else ''}</div>
 {pager(prev, nxt, "chapter", lambda x: x["title"])}
+{reading(text) if text else ""}
 <section class="card"><h2>Revision card</h2><a href="/img/card/{c['id']}.webp"><img loading="lazy" src="/img/card/{c['id']}.webp" width="1920" height="1080" alt="Revision card with the main takeaways of {e(c['title'])}"></a></section>
 {f'<details><summary>Machine, measurements and slide notes</summary><div>{notes}</div></details>' if notes else ''}
 <details><summary>Transcript</summary><div>{words}</div></details>
 <section class="rest"><h2>All of Lecture {l['n']}</h2><ol class="chapters">{''.join(chapter_link(x, x is c) for x in l['chapters'])}</ol></section></div>"""
-    return page(f"{c['title']} | Parallel Computing L{l['n']} Ch{c['n']}", c["summary"], body, c["path"], base, f"/img/thumb/{c['id']}.webp")
+    return page(f"{c['title']} | Parallel Computing L{l['n']} Ch{c['n']}", c["summary"], body, c["path"], base, f"/img/thumb/{c['id']}.webp", "reads" if text else "")
 
 
 def image(job):
@@ -250,9 +264,12 @@ def main():
     ap.add_argument("--url", default="", help="public address, for canonical and share-preview tags")
     ap.add_argument("--no-images", action="store_true", help="skip image conversion")
     a = ap.parse_args()
+    if ANALYTICS_ID and not re.fullmatch(r"G-[A-Z0-9]{6,12}", ANALYTICS_ID):
+        sys.exit(f"ANALYTICS_ID {ANALYTICS_ID!r} is not a Measurement ID (G-...)")
     base = a.url.rstrip("/")
     lectures = load()
     check(lectures)
+    texts = book.load({(l["n"], c["n"]) for l in lectures for c in l["chapters"]})
     for old in DIST.glob("**/*.html"):
         old.unlink()
 
@@ -266,11 +283,13 @@ def main():
     for l in lectures:
         write(l["path"], lecture_page(l, lectures, base))
     for i, (l, c) in enumerate(flat):
-        write(c["path"], chapter_page(l, c, flat[i-1][1] if i else None, flat[i+1][1] if i + 1 < len(flat) else None, base))
+        write(c["path"], chapter_page(l, c, flat[i-1][1] if i else None, flat[i+1][1] if i + 1 < len(flat) else None, base, texts.get((l["n"], c["n"]))))
     (DIST / "404.html").write_text(page("Page not found | Parallel Computing", "Page not found", f'<section class="intro"><div class="crumb">{back("/")}</div><h1>That page isn’t here</h1><p class="actions"><a class="button" href="/">See all lectures</a></p></section>', "/404.html", ""), encoding="utf-8")
-    for f in ("site.css", "site.js", "scene.js"):
+    for f in ("site.css", "site.js", "scene.js", "book.css"):
         shutil.copy2(SRC / f, DIST / f)
     shutil.copytree(ROOT / "lecture-factory/engine/fonts", DIST / "fonts", dirs_exist_ok=True)
+    bold = "source-serif-4-latin-600-normal.woff2"
+    shutil.copy2(ROOT / "kit/node_modules/@fontsource/source-serif-4/files" / bold, DIST / "fonts" / bold)
     (DIST / "files").mkdir(exist_ok=True)
     (DIST / "vendor").mkdir(exist_ok=True)
     three = ROOT / "kit/node_modules/three"
@@ -278,6 +297,13 @@ def main():
     shutil.copy2(three / "LICENSE", DIST / "vendor/LICENSE-three.txt")
     for l in lectures:
         shutil.copy2(l["sheet"], DIST / f"files/lecture-{l['n']}-cheatsheet.pdf")
+    kat = DIST / "vendor/katex"
+    (kat / "fonts").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(book.KATEX / "LICENSE", kat / "LICENSE.txt")
+    sheet = (book.KATEX / "dist/katex.min.css").read_text(encoding="utf-8")      # woff2 only; every current browser reads it
+    (kat / "katex.min.css").write_text(re.sub(r",url\([^)]+\.(?:woff|ttf)\) format\([^)]+\)", "", sheet), encoding="utf-8")
+    for f in (book.KATEX / "dist/fonts").glob("*.woff2"):
+        shutil.copy2(f, kat / "fonts" / f.name)
     if base:
         locs = ["/"] + [l["path"] for l in lectures] + [c["path"] for _, c in flat]
         (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{base}{x}</loc></url>" for x in locs) + "</urlset>", encoding="utf-8")
@@ -289,7 +315,7 @@ def main():
             jobs += [(c["thumb"], DIST / f"img/thumb/{c['id']}.webp", 1280), (c["thumb"], DIST / f"img/small/{c['id']}.webp", 640), (c["card"], DIST / f"img/card/{c['id']}.webp", 1920)]
         with ThreadPoolExecutor(3) as pool:
             made = sum(pool.map(image, jobs))
-    print(f"{len(lectures)} lectures, {len(flat)} chapters, {spoken(sum(l['secs'] for l in lectures))}; {made} images converted -> {DIST}")
+    print(f"{len(lectures)} lectures, {len(flat)} chapters, {spoken(sum(l['secs'] for l in lectures))}; {made} images converted, {len(texts)} written chapters -> {DIST}")
 
 
 if __name__ == "__main__":

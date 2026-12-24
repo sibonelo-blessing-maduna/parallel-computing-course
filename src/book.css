@@ -1,0 +1,32 @@
+/* The written chapter: a calm page for long reading. */
+@font-face{font-family:"Source Serif 4";font-weight:400;font-display:swap;src:url(/fonts/source-serif-4-latin-400-normal.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-style:italic;font-display:swap;src:url(/fonts/source-serif-4-latin-400-italic.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:600 700;font-display:swap;src:url(/fonts/source-serif-4-latin-600-normal.woff2)}
+.book{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px clamp(32px,6vw,88px);margin-top:48px;padding:clamp(24px,4vw,56px) clamp(16px,4vw,56px);background:#16181b;border-radius:14px}
+.book nav{position:sticky;top:24px;align-self:start;font-size:15px}.book nav h2{margin-bottom:4px}.book nav p{color:var(--soft)}
+.book nav ol{margin-top:14px}.book nav a{display:block;padding:7px 0;color:var(--soft);text-decoration:none;line-height:1.35}.book nav a:hover{color:var(--ink)}
+.text{max-width:720px;font:19px/1.7 "Source Serif 4",Georgia,serif;color:#e4e1d9}
+.text>p,.text>ul,.text>ol{margin-bottom:20px}.text>p:first-child{font-size:22px;line-height:1.55}
+.text h3{font:800 26px/1.25 Montserrat,"Segoe UI",sans-serif;margin:52px 0 4px;color:var(--ink);scroll-margin-top:20px}
+.text h3+button{min-height:44px;margin-bottom:8px;padding:0;border:0;background:none;color:var(--copper);font:600 15px Montserrat,"Segoe UI",sans-serif;cursor:pointer}.text h3+button:hover{text-decoration:underline}
+.text h3+p,.text h3+ul{margin-top:10px}
+.text ul,.text ol{padding-left:24px;list-style:disc}.text ol{list-style:decimal}.text li{margin-bottom:8px}.text .key{list-style:none;padding:0}
+.formula{margin:4px 0 24px;padding:6px 0;overflow-x:auto;overflow-y:hidden;font-size:21px}.formula .katex-display{margin:8px 0}.katex{font-size:1.08em}
+.text pre{margin:0 0 22px;padding:18px 20px;overflow-x:auto;background:#0c0d0f;border-radius:10px;font:15px/1.65 var(--mono)}.text code{font-family:var(--mono);font-size:.84em}.text pre code{font-size:1em}
+.text pre i{font-style:normal}.text pre .c{color:#96938c}.text pre .p{color:var(--teal)}.text pre .s{color:var(--blue)}.text pre .k{color:#c9cbcf}
+.wide{overflow-x:auto}.text table{border-collapse:collapse;width:100%;font:15px/1.4 Montserrat,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.text th{font-weight:600;color:var(--soft);vertical-align:bottom}.text th,.text td{text-align:right;padding:10px 12px;border-bottom:1px solid #34373c}.text th:first-child,.text td:first-child{text-align:left;padding-left:0}
+.text>.wide{margin-bottom:24px}
+figure{margin:32px 0}figcaption{margin-top:14px;font-size:16px;line-height:1.5;color:#bcb8ae}figure .title,.note .title{font:600 17px/1.4 Montserrat,"Segoe UI",sans-serif;margin-bottom:14px;color:var(--ink)}
+figure svg{display:block;width:100%;font:15px Montserrat,"Segoe UI",sans-serif}figure svg text{fill:#aaa69d}figure svg .name,figure svg .name text{fill:var(--ink)}
+.small{display:none}.pair{display:flex;flex-wrap:wrap;gap:16px}.pair svg{flex:1 1 280px;max-width:352px}
+.grid{stroke:#2c2e32}polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}.cross{stroke:#8e8b84}.tip{fill:#0c0d0f;stroke:#4a4c51}
+.hit>g{opacity:0;pointer-events:none}.hit:hover>g,.hit:focus>g{opacity:1}.hit{outline:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;font:15px Montserrat,"Segoe UI",sans-serif}.key li{display:flex;align-items:center;gap:8px;margin:0}.key i{width:14px;height:14px;border-radius:3px}
+.bars{display:grid;gap:9px;font:15px/1.3 Montserrat,"Segoe UI",sans-serif}.bars>div{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px}
+.bars>div>div{display:flex;gap:2px;align-items:center}.bars i{flex:none;height:24px}.bars i:last-of-type{border-radius:0 4px 4px 0}.bars b{padding-left:8px;font-weight:600;white-space:nowrap}
+.text details{border:0}.text summary{padding:10px 0;font:600 15px Montserrat,"Segoe UI",sans-serif;color:var(--copper)}.text details div{max-width:none;padding-bottom:0}.text details p{color:inherit}
+.note{margin:32px 0;padding:22px 24px 6px;background:#1f2226;border-radius:10px}.note p,.note .wide{margin-bottom:16px}.note{font-size:18px}
+.exercise{padding:18px 0 8px;border-top:1px solid #34373c}
+@media(max-width:1000px){.book{grid-template-columns:minmax(0,1fr)}.book nav{position:static}}
+@media(max-width:620px){.book{margin-inline:-16px;border-radius:0}.text{font-size:18px}.text table{font-size:14px}.text th,.text td{padding:9px 5px}.small{display:block}.large{display:none}}

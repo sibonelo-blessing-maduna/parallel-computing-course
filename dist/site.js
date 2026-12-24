@@ -20,6 +20,47 @@ function mark(id, on) {
   paint();
 }
 
+// Google Analytics loads only if a Measurement ID was built in and the visitor said yes. Until then nothing is sent.
+const GA = $('meta[name=analytics]')?.content;
+let track = () => {};
+function startAnalytics() {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+  document.head.append(s);
+  track = (name, data) => gtag('event', name, data);
+}
+function askAnalytics() {
+  $('#consent')?.remove();
+  const box = document.createElement('section');
+  box.id = 'consent'; box.setAttribute('aria-label', 'Analytics choice');
+  box.innerHTML = '<p>May we count your visit? Google Analytics uses cookies to show which chapters get watched and for how long. No ads.</p><div><button type="button" class="quiet" data-say="no">No thanks</button><button type="button" class="quiet" data-say="yes">Allow</button></div>';
+  box.addEventListener('click', ev => {
+    const say = ev.target.dataset.say;
+    if (!say) return;
+    const before = store.get('analytics', null);
+    store.set('analytics', say); box.remove();
+    if (say === 'yes' && before !== 'yes') startAnalytics();
+    if (say === 'no' && before === 'yes') {
+      const host = location.hostname, up = host.split('.').slice(-2).join('.');
+      for (const c of document.cookie.split('; ').map(x => x.split('=')[0]).filter(x => x.startsWith('_ga')))
+        for (const d of ['', `;domain=${host}`, `;domain=.${host}`, `;domain=.${up}`]) document.cookie = `${c}=;path=/;max-age=0${d}`;
+      location.reload();
+    }
+  });
+  document.body.append(box);
+}
+function analytics() {
+  if (!GA) return;
+  $('#choices').addEventListener('click', askAnalytics);
+  const said = store.get('analytics', null);
+  if (said === 'yes') startAnalytics(); else if (said !== 'no') askAnalytics();
+}
+
 function home() {
   const last = store.get('last', null), start = $('#start');
   if (last && /^\/lecture-\d+\/[\w-]+\/$/.test(last.path)) { start.href = last.path; start.textContent = `Continue: ${last.title}`; }
@@ -47,8 +88,13 @@ function watch(root) {
   markBtn.addEventListener('click', () => { mark(id, markBtn.getAttribute('aria-pressed') !== 'true'); showMark(); });
   showMark();
 
+  // Share of the chapter reached. Jumping ahead counts, so read these as "got as far as", not minutes watched.
+  const about = { chapter: `${root.dataset.chapter} ${root.dataset.title}` }, reached = new Set();
+  const progress = share => { for (const p of [25, 50, 75]) if (share >= p && !reached.has(p)) { reached.add(p); track('chapter_progress', { ...about, percent: p }); } };
+
   const tick = () => {
     const t = player.getCurrentTime();
+    progress(t / player.getDuration() * 100);
     let now = -1;
     buttons.forEach((b, i) => {
       const a = +b.dataset.t, z = +b.dataset.end;
@@ -65,8 +111,9 @@ function watch(root) {
   };
   const state = ev => {
     clearInterval(timer);
-    if (ev.data === 1) { store.set('last', { path: location.pathname, title: root.dataset.title }); timer = setInterval(tick, 500); }
+    if (ev.data === 1) { if (!reached.has(0)) { reached.add(0); track('chapter_start', about); } store.set('last', { path: location.pathname, title: root.dataset.title }); timer = setInterval(tick, 500); }
     if (ev.data === 0) {
+      if (!reached.has(100)) { reached.add(100); track('chapter_complete', about); }
       mark(id, true); showMark();
       const all = store.get('at', {}); delete all[id]; store.set('at', all);
       $('.pager .next')?.classList.add('up');
@@ -99,7 +146,7 @@ function watch(root) {
   });
   $$('button[data-t]').forEach(b => b.addEventListener('click', () => {
     play(+b.dataset.t);
-    if (b.closest('.asks') || innerWidth <= 960) $('#screen').scrollIntoView({ block: 'start' });
+    if (b.closest('.asks, .book') || innerWidth <= 960) $('#screen').scrollIntoView({ block: 'start' });
   }));
 }
 
@@ -110,6 +157,7 @@ $$('.back').forEach(a => a.addEventListener('click', ev => {
   history.back();
 }));
 
+analytics();
 paint();
 if ($('#start')) home();
 if ($('.watch')) watch($('.watch'));
