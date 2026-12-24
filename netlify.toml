@@ -1,0 +1,17 @@
+# Built on the laptop (the lecture folders are not in the cloud), so Netlify only serves dist/.
+[build]
+  publish = "dist"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # YouTube embeds need the referrer; "no-referrer" makes them fail with error 153.
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
