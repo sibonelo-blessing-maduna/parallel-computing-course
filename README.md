@@ -38,7 +38,7 @@ Every chapter page has:
 
 ### Read it like a textbook
 
-Chapters are gaining a written version below the video, with derivations, graphs, diagrams, measured results and exercises. Most headings link back to the matching moment in the video. Lectures 1 to 6 are written so far, 56 chapters. A good one to start with is [Amdahl's Law](https://parallel-computing-course.netlify.app/lecture-1/7-amdahl/#read).
+Chapters are gaining a written version below the video, with derivations, graphs, diagrams, measured results and exercises. Most headings link back to the matching moment in the video. Lectures 1 to 7 are written so far, 65 chapters. A good one to start with is [Amdahl's Law](https://parallel-computing-course.netlify.app/lecture-1/7-amdahl/#read).
 
 <div align="center"><img src="docs/textbook.png" alt="The written Amdahl's Law chapter, with a graph of speedup against the number of cores" width="820"></div>
 
