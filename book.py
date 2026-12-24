@@ -125,7 +125,8 @@ def bars(d):
 
 
 def plot(d):
-    """x: [...] (drawn on a log2 axis, or evenly with "axis": "linear"), series: [{name, ink, y: [...]}], ymax, yticks, xlabel, ylabel."""
+    """x: [...] (drawn on a log2 axis, or evenly with "axis": "linear"), series: [{name, ink, y: [...]}], ymax, yticks, xlabel, ylabel.
+    "yscale": "log" with "ymin" gives a logarithmic y axis."""
     return f'<div class="large">{draw_plot(d, 720, 400, 2)}</div><div class="small">{draw_plot(d, 370, 340, 4)}</div>'
 
 
@@ -134,8 +135,9 @@ def draw_plot(d, W, H, every):
     scale = float if d.get("axis") == "linear" else math.log2
     x0, x1 = scale(d["x"][0]), scale(d["x"][-1])
     X = lambda v: L + (scale(v) - x0) / (x1 - x0) * (W - L - R)
-    Y = lambda v: H - B - v / d["ymax"] * (H - T - B)
-    s = "".join(f'<path class="grid" d="M{L} {Y(t):.1f}H{W - R}"/><text x="{L - 10}" y="{Y(t) + 5:.1f}" text-anchor="end">{t}</text>' for t in d["yticks"])
+    y0, y1 = (math.log10(d["ymin"]), math.log10(d["ymax"])) if d.get("yscale") == "log" else (0, d["ymax"])
+    Y = lambda v: H - B - ((math.log10(v) if d.get("yscale") == "log" else v) - y0) / (y1 - y0) * (H - T - B)
+    s = "".join(f'<path class="grid" d="M{L} {Y(t):.1f}H{W - R}"/><text x="{L - 10}" y="{Y(t) + 5:.1f}" text-anchor="end">{t:,}</text>' for t in d["yticks"])
     s += "".join(f'<text x="{X(v):.1f}" y="{H - B + 22}" text-anchor="middle">{v:,}</text>' for k, v in enumerate(d["x"]) if k % every == 0)
     s += f'<text x="{(L + W - R) / 2}" y="{H - 8}" text-anchor="middle">{e(d["xlabel"])}</text><text x="{max(0, L - 40)}" y="14">{e(d["ylabel"])}</text>'
     for q in d["series"]:
@@ -164,11 +166,13 @@ def table(d):
     return f'<details class="data"><summary>Show the numbers</summary><div class="wide"><table><thead><tr>{cells("th", head)}</tr></thead><tbody>{"".join("<tr>" + cells("td", r) + "</tr>" for r in rows)}</tbody></table></div></details>'
 
 
-def load(ids):
+def load(ids, lecture=None):
     """All written chapters as {(lecture, chapter): Chapter}. Every formula is rendered in one KaTeX run; bad maths stops the build."""
     out = {}
     for f in sorted((HERE / "book").glob("l[0-9][0-9]-ch[0-9][0-9].md")):
         at = int(f.stem[1:3]), int(f.stem[6:8])
+        if lecture and at[0] != lecture:
+            continue
         if at not in ids:
             raise SystemExit(f"{f.name}: no such chapter")
         out[at] = Chapter(f.read_text(encoding="utf-8"), f"{at[0]}.{at[1]}")

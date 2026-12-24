@@ -78,7 +78,8 @@ flowchart LR
 |---|---|
 | [`build.py`](build.py) | The site generator |
 | [`book.py`](book.py), [`book/`](book) | The textbook renderer and the written chapters |
-| [`figures.py`](figures.py) | Draws the textbook's diagrams |
+| [`figures.py`](figures.py), [`drawings/`](drawings) | Draw the textbook's diagrams |
+| [`preview.py`](preview.py) | Checks a lecture's written chapters and photographs every figure |
 | [`src/`](src) | Styles and browser code |
 | [`check.py`](check.py) | Link and page checks |
 | [`dist/`](dist) | The built site, exactly as deployed |
